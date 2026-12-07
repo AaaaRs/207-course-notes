@@ -1,4 +1,9 @@
+import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -9,12 +14,7 @@ import javax.swing.SwingUtilities;
 /**
  * Exercise (Chapter 4: GUIs with Swing) — matching a layout.
  *
- * Press ▶ on {@code main} to open the window. Right now every component is
- * crammed into a single row. Rearrange the components in {@link #buildForm()} —
- * using nested panels and layout managers (see 4.2) — so the window matches the
- * target screenshot in the notes: the two labelled text fields stacked
- * vertically, with the "Submit" and "Cancel" buttons centred in a row beneath
- * them.
+ * Run {@code main} to see the two stacked name fields and the centred button row.
  *
  * There is no automated test for this exercise: you check it by running it and
  * comparing with the picture. See "4.5 Testing UI code" for why UI layout is
@@ -26,20 +26,40 @@ import javax.swing.SwingUtilities;
 public class RegistrationForm {
 
   /**
-   * Builds the form panel. Change the layout here — the components you need are
-   * all present, but they are arranged in a single row rather than stacked.
+   * Builds the form panel with aligned labels and text fields above the buttons.
    *
    * @return the form's root panel
    */
   public static JPanel buildForm() {
-    JPanel panel = new JPanel(new FlowLayout());
-    panel.add(new JLabel("First name:"));
-    panel.add(new JTextField(12));
-    panel.add(new JLabel("Last name:"));
-    panel.add(new JTextField(12));
-    panel.add(new JButton("Submit"));
-    panel.add(new JButton("Cancel"));
+    JPanel fields = new JPanel(new GridBagLayout());
+    addNameField(fields, "First name:", 0);
+    addNameField(fields, "Last name:", 1);
+
+    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
+    buttons.add(new JButton("Submit"));
+    buttons.add(new JButton("Cancel"));
+
+    JPanel panel = new JPanel(new BorderLayout(0, 6));
+    panel.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+    panel.add(fields, BorderLayout.CENTER);
+    panel.add(buttons, BorderLayout.SOUTH);
     return panel;
+  }
+
+  private static void addNameField(JPanel panel, String labelText, int row) {
+    JLabel label = new JLabel(labelText);
+    JTextField field = new JTextField(12);
+    label.setLabelFor(field);
+
+    GridBagConstraints constraints = new GridBagConstraints();
+    constraints.gridx = 0;
+    constraints.gridy = row;
+    constraints.anchor = GridBagConstraints.LINE_START;
+    constraints.insets = new Insets(3, 4, 3, 4);
+    panel.add(label, constraints);
+
+    constraints.gridx = 1;
+    panel.add(field, constraints);
   }
 
   /** Shows the form in a window so you can compare it with the target picture. */
